@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-navy-950: #0B1929;
+    --color-navy-900: #10243A;
+    --color-navy-800: #172F4A;
+    --color-navy-700: #1E3D5F;
+    --color-teal-500: #22B8B5;
+    --color-teal-600: #1A9996;
+    --color-teal-50: #E8F9F8;
+    --color-ice: #F3F7FA;
+    --color-slate-brand: #718096;
+}
+
+@layer base {
+    body {
+        background-color: #F3F7FA;
+        color: #10243A;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+/* Leaflet map container polish */
+.leaflet-container {
+    font-family: var(--font-sans);
+    z-index: 1;
+}
+
+.portiva-map-marker {
+    background: transparent;
+    border: none;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F3F7FA;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
