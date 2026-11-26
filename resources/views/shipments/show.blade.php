@@ -450,11 +450,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 'isException' => false,
             ];
         }
-        foreach ($shipment->trackingEvents as $ev) {
+        $lastEventIndex = $shipment->trackingEvents->count() - 1;
+        foreach ($shipment->trackingEvents as $idx => $ev) {
             if ($ev->latitude !== null && $ev->longitude !== null) {
+                $isLastEvent = ($idx === $lastEventIndex);
                 $mapPoints[] = [
-                    'role' => $loop->last ? 'current' : 'checkpoint',
-                    'badge' => $ev->is_exception ? 'EXCEPTION' : ($loop->last ? 'CURRENT' : 'CHECKPOINT'),
+                    'role' => $isLastEvent ? 'current' : 'checkpoint',
+                    'badge' => $ev->is_exception ? 'EXCEPTION' : ($isLastEvent ? 'CURRENT' : 'CHECKPOINT'),
                     'location' => $ev->location_name,
                     'status' => $ev->shipment_status ?? $shipment->status,
                     'timestamp' => $ev->event_timestamp->format('d M Y H:i'),

@@ -69,9 +69,18 @@ class ShipmentLifecycleAndTrackingTest extends TestCase
             'reference_number' => 'PO-999-REV',
         ]);
 
-        // Delete (soft delete)
+        // Delete (soft delete) and verify dashboard & exceptions remain healthy
+        $this->actingAs($operator)->post("/shipments/{$shipment->id}/exceptions", [
+            'exception_type' => 'CUSTOMS_HOLD',
+            'severity' => 'MEDIUM',
+            'description' => 'Exception prior to archive.',
+        ])->assertSessionHasNoErrors();
+
         $this->actingAs($operator)->delete("/shipments/{$shipment->id}")->assertRedirect('/shipments');
         $this->assertSoftDeleted('shipments', ['id' => $shipment->id]);
+
+        $this->actingAs($operator)->get('/dashboard')->assertOk();
+        $this->actingAs($operator)->get('/exceptions')->assertOk();
     }
 
     public function test_lifecycle_transitions_reject_invalid_jumps_and_lock_delivered(): void
@@ -139,6 +148,18 @@ class ShipmentLifecycleAndTrackingTest extends TestCase
         $this->assertSame(2, $shipment->trackingEvents()->count());
         $this->assertDatabaseHas('tracking_events', ['shipment_id' => $shipment->id, 'description' => 'Arrived at intermediate port.']);
         $this->assertDatabaseHas('tracking_events', ['shipment_id' => $shipment->id, 'description' => 'Cleared customs inspection.']);
+
+        // Render shipment show & public track views with multiple geocoded tracking events
+        $this->actingAs($operator)
+            ->get("/shipments/{$shipment->id}")
+            ->assertOk()
+            ->assertSee('Cleared customs inspection.')
+            ->assertSee('shipment-detail-map');
+
+        $this->get('/track?shipment_number='.$shipment->shipment_number)
+            ->assertOk()
+            ->assertSee('Cleared customs inspection.')
+            ->assertSee('public-shipment-map');
     }
 
     public function test_exception_creation_and_resolution_workflow(): void

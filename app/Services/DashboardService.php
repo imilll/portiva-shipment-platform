@@ -31,7 +31,9 @@ class DashboardService
         $inTransit = Shipment::where('status', Shipment::STATUS_IN_TRANSIT)->count();
         $delivered = Shipment::where('status', Shipment::STATUS_DELIVERED)->count();
         $delayed = Shipment::where('is_delayed', true)->count();
-        $openExceptions = ShipmentException::where('status', '!=', ShipmentException::STATUS_RESOLVED)->count();
+        $openExceptions = ShipmentException::whereHas('shipment')
+            ->where('status', '!=', ShipmentException::STATUS_RESOLVED)
+            ->count();
         $totalCustomers = User::where('role', User::ROLE_CUSTOMER)->count();
         $totalCarriers = Carrier::count();
 
@@ -42,6 +44,7 @@ class DashboardService
         $statusDistribution = $this->statusDistribution(Shipment::query());
         $carrierDistribution = $this->carrierDistribution(Shipment::query());
         $exceptionByType = ShipmentException::query()
+            ->whereHas('shipment')
             ->select('exception_type', DB::raw('count(*) as total'))
             ->groupBy('exception_type')
             ->pluck('total', 'exception_type')
@@ -87,7 +90,9 @@ class DashboardService
         $inTransit = Shipment::where('status', Shipment::STATUS_IN_TRANSIT)->count();
         $delivered = Shipment::where('status', Shipment::STATUS_DELIVERED)->count();
         $delayed = Shipment::where('is_delayed', true)->count();
-        $openExceptions = ShipmentException::where('status', '!=', ShipmentException::STATUS_RESOLVED)->count();
+        $openExceptions = ShipmentException::whereHas('shipment')
+            ->where('status', '!=', ShipmentException::STATUS_RESOLVED)
+            ->count();
 
         $attentionShipments = Shipment::with(['customer', 'carrier', 'originLocation', 'destinationLocation'])
             ->where(function ($q) {
@@ -100,6 +105,7 @@ class DashboardService
             ->get();
 
         $recentTracking = TrackingEvent::with(['shipment', 'creator', 'location'])
+            ->whereHas('shipment')
             ->latest('event_timestamp')
             ->limit(8)
             ->get();

@@ -24,7 +24,9 @@ class ExceptionController extends Controller
         Gate::authorize('viewAny', ShipmentException::class);
 
         $user = $request->user();
-        $query = ShipmentException::query()->with(['shipment.carrier', 'reporter', 'assignee', 'resolver']);
+        $query = ShipmentException::query()
+            ->whereHas('shipment')
+            ->with(['shipment.carrier', 'reporter', 'assignee', 'resolver']);
 
         if ($user->isCustomer()) {
             $query->whereHas('shipment', fn ($q) => $q->where('customer_id', $user->id));
