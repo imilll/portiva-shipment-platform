@@ -1,0 +1,595 @@
+{
+  "info": {
+    "name": "PORTIVA — Shipment Intelligence & Visibility API",
+    "_postman_id": "a7b9f8e1-6a21-4c4f-b81a-portiva2026",
+    "description": "Complete REST API collection for PORTIVA with verified endpoint URLs, request payloads, and sample JSON responses for HTTP 200, 201, 401, 403, 404, and 422.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "shipment_id", "value": "1" },
+    { "key": "exception_id", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aria Wijaya\",\n  \"email\": \"aria@client.example\",\n  \"company_name\": \"Wijaya Exports\",\n  \"phone\": \"+62 21 555 8899\",\n  \"password\": \"ClientPass123!\",\n  \"password_confirmation\": \"ClientPass123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/register"
+          },
+          "response": [
+            {
+              "name": "201 Created — Customer Registered",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Customer account registered successfully.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 6,\n      \"name\": \"Aria Wijaya\",\n      \"email\": \"aria@client.example\",\n      \"role\": \"customer\",\n      \"company_name\": \"Wijaya Exports\",\n      \"phone\": \"+62 21 555 8899\",\n      \"is_active\": true\n    },\n    \"token\": \"1|exampleSanctumPlainTextTokenValue\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Validation Failed",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": {\n    \"email\": [\"The email has already been taken.\"],\n    \"password\": [\"The password field confirmation does not match.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (Operator / Admin / Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@portiva.io\",\n  \"password\": \"Operator123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/login"
+          },
+          "response": [
+            {
+              "name": "200 OK — Authenticated",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Authenticated successfully.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Marcus Chen\",\n      \"email\": \"operator@portiva.io\",\n      \"role\": \"operator\",\n      \"company_name\": \"PORTIVA Operations Command\",\n      \"phone\": \"+65 6123 8810\",\n      \"is_active\": true\n    },\n    \"token\": \"2|exampleSanctumOperatorToken\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized — Invalid Credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Authenticated User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/user"
+          },
+          "response": [
+            {
+              "name": "200 OK — Current User",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"email\": \"operator@portiva.io\",\n    \"role\": \"operator\",\n    \"company_name\": \"PORTIVA Operations Command\",\n    \"phone\": \"+65 6123 8810\",\n    \"is_active\": true\n  }\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/logout"
+          },
+          "response": [
+            {
+              "name": "200 OK — Logged Out",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Logged out successfully.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Shipments",
+      "item": [
+        {
+          "name": "List Shipments (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/shipments?status=IN_TRANSIT&per_page=10"
+          },
+          "response": [
+            {
+              "name": "200 OK — Paginated Shipments",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"shipment_number\": \"PTV-2026-1001\",\n      \"reference_number\": \"PO-NPE-8841\",\n      \"status\": \"IN_TRANSIT\",\n      \"is_delayed\": true,\n      \"delay_minutes\": 2160,\n      \"delay_severity\": \"HIGH\",\n      \"cargo_type\": \"Semiconductor Modules\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 10,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference_number\": \"PO-POSTMAN-001\",\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_location_id\": 1,\n  \"destination_location_id\": 6,\n  \"cargo_type\": \"Industrial Sensors\",\n  \"expected_departure\": \"2026-12-01T08:00:00Z\",\n  \"expected_arrival\": \"2026-12-12T18:00:00Z\",\n  \"estimated_arrival\": \"2026-12-12T18:00:00Z\",\n  \"description\": \"Created via Postman API collection\",\n  \"items\": [\n    {\n      \"sku\": \"SNS-101\",\n      \"name\": \"Optical Pressure Transducer\",\n      \"quantity\": 15,\n      \"unit\": \"CRATES\",\n      \"weight\": 1250,\n      \"volume\": 5.2\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/shipments"
+          },
+          "response": [
+            {
+              "name": "201 Created — Shipment Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment created successfully.\",\n  \"data\": {\n    \"id\": 11,\n    \"shipment_number\": \"PTV-2026-AB12CD\",\n    \"reference_number\": \"PO-POSTMAN-001\",\n    \"status\": \"CREATED\",\n    \"is_delayed\": false,\n    \"delay_severity\": \"NONE\",\n    \"cargo_type\": \"Industrial Sensors\"\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden — Customer Role Not Allowed",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Forbidden. You do not have permission to perform this action.\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Validation Failed",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": {\n    \"destination_location_id\": [\"The destination location id field and origin location id must be different.\"],\n    \"cargo_type\": [\"The cargo type field is required.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Shipment Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}"
+          },
+          "response": [
+            {
+              "name": "200 OK — Shipment Detail",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"shipment_number\": \"PTV-2026-1001\",\n    \"status\": \"IN_TRANSIT\",\n    \"is_delayed\": true,\n    \"delay_minutes\": 2160,\n    \"delay_severity\": \"HIGH\",\n    \"delay_reason\": \"Delayed by 1d 12h (36h) beyond expected arrival.\"\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden — Another Customer's Shipment",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Resource not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Shipment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estimated_arrival\": \"2026-12-13T08:00:00Z\",\n  \"description\": \"Updated ETA after port berth confirmation\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}"
+          },
+          "response": [
+            {
+              "name": "200 OK — Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment updated successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"shipment_number\": \"PTV-2026-1001\",\n    \"estimated_arrival\": \"2026-12-13T08:00:00.000000Z\"\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Forbidden. You do not have permission to perform this action.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Transition Shipment Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BOOKED\",\n  \"note\": \"Carrier booking confirmed via API\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}/transition"
+          },
+          "response": [
+            {
+              "name": "200 OK — Status Transitioned",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment transitioned to BOOKED.\",\n  \"data\": {\n    \"id\": 1,\n    \"status\": \"BOOKED\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Invalid Lifecycle Jump",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": {\n    \"status\": [\"Invalid status transition from CREATED to DELIVERED. Allowed next status: BOOKED.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete (Archive) Shipment",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}"
+          },
+          "response": [
+            {
+              "name": "200 OK — Archived",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment deleted successfully.\"\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Forbidden. You do not have permission to perform this action.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Tracking Events",
+      "item": [
+        {
+          "name": "Get Shipment Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}/tracking"
+          },
+          "response": [
+            {
+              "name": "200 OK — Chronological Timeline",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"shipment_number\": \"PTV-2026-1001\",\n    \"current_status\": \"IN_TRANSIT\",\n    \"events\": [\n      {\n        \"id\": 1,\n        \"event_type\": \"STATUS_UPDATE\",\n        \"shipment_status\": \"CREATED\",\n        \"location_name\": \"Port of Tanjung Priok (IDJKT) — Jakarta, Indonesia\",\n        \"description\": \"Export manifest registered in PORTIVA.\",\n        \"is_exception\": false\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Append Tracking Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_id\": 3,\n  \"event_type\": \"CHECKPOINT\",\n  \"description\": \"Container discharged for feeder vessel transshipment at Singapore PSA.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}/tracking"
+          },
+          "response": [
+            {
+              "name": "201 Created — Tracking Event Recorded",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Tracking event created successfully.\",\n  \"data\": {\n    \"id\": 44,\n    \"event_type\": \"CHECKPOINT\",\n    \"shipment_status\": \"IN_TRANSIT\",\n    \"location_name\": \"PSA Tuas Mega Port (SGSIN) — Singapore, Singapore\",\n    \"description\": \"Container discharged for feeder vessel transshipment at Singapore PSA.\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Non-Chronological Timestamp",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": {\n    \"event_timestamp\": [\"Tracking events must be chronological. Timestamp cannot be earlier than the latest recorded event.\"]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Carriers & Locations",
+      "item": [
+        {
+          "name": "List Carriers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/carriers"
+          },
+          "response": [
+            {
+              "name": "200 OK — Carrier Directory",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Maersk Line Maritime\",\n      \"code\": \"MAERSK\",\n      \"service_type\": \"OCEAN\",\n      \"is_active\": true\n    }\n  ],\n  \"meta\": { \"current_page\": 1, \"last_page\": 1, \"per_page\": 15, \"total\": 5 }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Carrier (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hapag-Lloyd Express\",\n  \"code\": \"HAPAG\",\n  \"service_type\": \"OCEAN\",\n  \"contact_email\": \"ops@hapag-partner.example\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/carriers"
+          },
+          "response": [
+            {
+              "name": "201 Created — Carrier Registered",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Carrier created successfully.\",\n  \"data\": {\n    \"id\": 6,\n    \"name\": \"Hapag-Lloyd Express\",\n    \"code\": \"HAPAG\",\n    \"service_type\": \"OCEAN\",\n    \"is_active\": true\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden — Non-Admin Role",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Forbidden. You do not have permission to perform this action.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Locations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/locations"
+          },
+          "response": [
+            {
+              "name": "200 OK — Locations Directory",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Port of Tanjung Priok\",\n      \"code\": \"IDJKT\",\n      \"type\": \"PORT\",\n      \"city\": \"Jakarta\",\n      \"country\": \"Indonesia\",\n      \"latitude\": -6.1045,\n      \"longitude\": 106.8806\n    }\n  ],\n  \"meta\": { \"current_page\": 1, \"last_page\": 1, \"per_page\": 15, \"total\": 10 }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Location (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Port of Busan New Terminal\",\n  \"code\": \"KRPUS\",\n  \"type\": \"PORT\",\n  \"city\": \"Busan\",\n  \"country\": \"South Korea\",\n  \"latitude\": 35.0794,\n  \"longitude\": 128.8312\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/locations"
+          },
+          "response": [
+            {
+              "name": "201 Created — Location Registered",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Location created successfully.\",\n  \"data\": {\n    \"id\": 11,\n    \"name\": \"Port of Busan New Terminal\",\n    \"code\": \"KRPUS\",\n    \"type\": \"PORT\",\n    \"city\": \"Busan\",\n    \"country\": \"South Korea\",\n    \"latitude\": 35.0794,\n    \"longitude\": 128.8312\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden — Non-Admin Role",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Forbidden. You do not have permission to perform this action.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Exceptions & Dashboard",
+      "item": [
+        {
+          "name": "List Shipment Exceptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}/exceptions"
+          },
+          "response": [
+            {
+              "name": "200 OK — Exception List",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"shipment_id\": 1,\n      \"exception_type\": \"PORT_CONGESTION\",\n      \"severity\": \"HIGH\",\n      \"status\": \"INVESTIGATING\",\n      \"description\": \"Berth queue congestion at Jebel Ali delayed onward Suez feeder connection by 36 hours.\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Report Shipment Exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exception_type\": \"PORT_CONGESTION\",\n  \"severity\": \"HIGH\",\n  \"description\": \"Berth congestion delayed vessel unloading by 18 hours.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/shipments/{{shipment_id}}/exceptions"
+          },
+          "response": [
+            {
+              "name": "201 Created — Exception Logged",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment exception recorded successfully.\",\n  \"data\": {\n    \"id\": 7,\n    \"shipment_id\": 1,\n    \"exception_type\": \"PORT_CONGESTION\",\n    \"severity\": \"HIGH\",\n    \"status\": \"OPEN\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Invalid Type",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed.\",\n  \"errors\": {\n    \"exception_type\": [\"The selected exception type is invalid.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update / Resolve Exception",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"resolution_notes\": \"Berth slot assigned and cargo cleared.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/exceptions/{{exception_id}}"
+          },
+          "response": [
+            {
+              "name": "200 OK — Exception Resolved",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Shipment exception updated successfully.\",\n  \"data\": {\n    \"id\": 1,\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Berth slot assigned and cargo cleared.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/dashboard/summary"
+          },
+          "response": [
+            {
+              "name": "200 OK — Role-Scoped Summary",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"role\": \"operator\",\n    \"metrics\": {\n      \"total_shipments\": 10,\n      \"active_operational\": 8,\n      \"in_transit\": 5,\n      \"delivered\": 2,\n      \"delayed\": 5,\n      \"open_exceptions\": 5\n    },\n    \"charts\": {\n      \"status_distribution\": { \"CREATED\": 1, \"BOOKED\": 1, \"PICKED_UP\": 1, \"IN_TRANSIT\": 5, \"DELIVERED\": 2 },\n      \"carrier_distribution\": { \"Maersk Line Maritime\": 2, \"DHL Global Air Freight\": 2 }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
