@@ -18,6 +18,8 @@ class GlobalIntelligenceServicesTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+        Config::set('services.gnews.key', null);
+        Config::set('portiva.news.api_key', null);
         Config::set('portiva.intelligence.retry_attempts', 1);
         Config::set('portiva.intelligence.retry_delay_ms', 0);
     }
@@ -136,6 +138,47 @@ class GlobalIntelligenceServicesTest extends TestCase
         $this->assertFalse($conversion['is_stale']);
         $this->assertSame('fresh', $conversion['freshness']);
         $this->assertSame($liveIso, $conversion['last_updated_at']);
+    }
+
+    public function test_news_service_reads_api_key_from_services_gnews_config_and_fetches_all_categories(): void
+    {
+        Config::set('services.gnews.key', 'services-gnews-secret-key');
+        Config::set('portiva.news.api_key', null);
+
+        Http::fake([
+            'gnews.io/api/v4/*' => Http::response([
+                'totalArticles' => 12,
+                'articles' => [
+                    [
+                        'id' => 'cat-art-1',
+                        'title' => 'Global Maritime Category Update',
+                        'description' => 'International corridor analysis.',
+                        'url' => 'https://news.example.com/category-article',
+                        'image' => 'https://cdn.example.com/thumb.jpg',
+                        'publishedAt' => '2026-11-30T06:00:00Z',
+                        'lang' => 'en',
+                        'source' => ['name' => 'Global Wire', 'country' => 'us'],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $service = app(NewsService::class);
+
+        foreach (['world', 'business', 'technology', 'economy', 'science', 'sports'] as $category) {
+            $result = $service->fetchNews(['category' => $category, 'lang' => 'en']);
+            $this->assertTrue($result['configured'], "Category {$category} should be configured");
+            $this->assertTrue($result['available'], "Category {$category} should be available");
+            $this->assertCount(1, $result['articles']);
+            $this->assertTrue($result['articles'][0]['has_image']);
+            $this->assertSame('https://cdn.example.com/thumb.jpg', $result['articles'][0]['image']);
+            $expectedEndpoint = $category === 'economy' ? 'search' : 'top-headlines';
+            $this->assertSame($expectedEndpoint, $result['endpoint_used']);
+            $this->assertStringNotContainsString('services-gnews-secret-key', json_encode($result));
+        }
+
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Api-Key', 'services-gnews-secret-key')
+            && ! str_contains($request->url(), 'services-gnews-secret-key'));
     }
 
     public function test_news_service_requires_api_key_and_does_not_generate_dummy_articles(): void
@@ -386,7 +429,8 @@ class GlobalIntelligenceServicesTest extends TestCase
 
     public function test_news_service_handles_quota_and_errors_with_stale_fallback(): void
     {
-        Config::set('portiva.news.api_key', 'secret-gnews-test-key');
+        Config::set('services.gnews.key', 'secret-gnews-test-key');
+        Config::set('services.gnews.cache_ttl_minutes', 30);
         Config::set('portiva.news.cache_ttl_minutes', 30);
 
         Http::fake([

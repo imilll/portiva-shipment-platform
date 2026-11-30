@@ -69,7 +69,7 @@ class NewsService
      */
     public function fetchNews(array $filters = [], bool $forceRefresh = false): array
     {
-        $apiKey = trim((string) config('portiva.news.api_key', ''));
+        $apiKey = $this->resolveApiKey();
         $provider = (string) config('portiva.news.provider', 'gnews');
 
         $category = strtolower(trim((string) ($filters['category'] ?? 'world')));
@@ -119,7 +119,7 @@ class NewsService
             ];
         }
 
-        $ttl = (int) config('portiva.news.cache_ttl_minutes', 45);
+        $ttl = $this->resolveCacheTtlMinutes();
         $cacheHash = md5(json_encode([$category, $country, $lang, $keyword, $sortby, $page]));
         $cacheKey = "portiva.intelligence.news.v2.{$cacheHash}";
 
@@ -129,6 +129,36 @@ class NewsService
             $forceRefresh,
             fn (): array => $this->fetchFromGNews($apiKey, $provider, $category, $country, $lang, $keyword, $sortby, $page)
         );
+    }
+
+    /**
+     * Resolve the GNews API key from Laravel configuration (services.gnews.key with portiva.news.api_key fallback).
+     */
+    protected function resolveApiKey(): string
+    {
+        $fromServices = trim((string) config('services.gnews.key', ''));
+        if ($fromServices !== '') {
+            return $fromServices;
+        }
+
+        return trim((string) config('portiva.news.api_key', ''));
+    }
+
+    protected function resolveBaseUrl(): string
+    {
+        $url = trim((string) (config('services.gnews.base_url') ?: config('portiva.news.base_url', 'https://gnews.io/api/v4')));
+
+        return rtrim($url !== '' ? $url : 'https://gnews.io/api/v4', '/');
+    }
+
+    protected function resolveTimeout(): int
+    {
+        return max(1, (int) (config('services.gnews.timeout') ?: config('portiva.news.timeout', 6)));
+    }
+
+    protected function resolveCacheTtlMinutes(): int
+    {
+        return max(1, (int) (config('services.gnews.cache_ttl_minutes') ?: config('portiva.news.cache_ttl_minutes', 45)));
     }
 
     /**
@@ -144,8 +174,8 @@ class NewsService
         string $sortby,
         int $page
     ): array {
-        $baseUrl = rtrim((string) config('portiva.news.base_url', 'https://gnews.io/api/v4'), '/');
-        $timeout = (int) config('portiva.news.timeout', 6);
+        $baseUrl = $this->resolveBaseUrl();
+        $timeout = $this->resolveTimeout();
         $filters = compact('category', 'country', 'lang', 'keyword', 'sortby', 'page');
 
         $useSearch = $keyword !== '' || $category === 'economy';

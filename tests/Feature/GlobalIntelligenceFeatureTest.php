@@ -18,6 +18,8 @@ class GlobalIntelligenceFeatureTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+        Config::set('services.gnews.key', null);
+        Config::set('portiva.news.api_key', null);
         Config::set('portiva.intelligence.retry_attempts', 1);
         Config::set('portiva.intelligence.retry_delay_ms', 0);
     }
@@ -214,6 +216,16 @@ class GlobalIntelligenceFeatureTest extends TestCase
             ->assertJsonValidationErrors(['from', 'amount']);
 
         // News endpoint, thumbnail parsing, pagination & validation
+        foreach (['world', 'business', 'technology', 'economy', 'science', 'sports'] as $category) {
+            $this->actingAs($operator)
+                ->getJson("/intelligence/news?category={$category}&lang=en&page=1")
+                ->assertOk()
+                ->assertJsonPath('configured', true)
+                ->assertJsonPath('available', true)
+                ->assertJsonPath('articles.0.image', 'https://publisher.example.com/img.jpg')
+                ->assertJsonPath('articles.0.has_image', true);
+        }
+
         $this->actingAs($operator)
             ->getJson('/intelligence/news?category=world&lang=en&page=1')
             ->assertOk()

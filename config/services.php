@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'gnews' => [
+        'key' => env('GNEWS_API_KEY'),
+        'base_url' => env('GNEWS_BASE_URL', 'https://gnews.io/api/v4'),
+        'timeout' => (int) env('EXTERNAL_API_TIMEOUT', 6),
+        'cache_ttl_minutes' => (int) env('GNEWS_CACHE_TTL_MINUTES', 45),
+    ],
+
 ];
