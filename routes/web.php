@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\CarrierController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DelaySettingController;
 use App\Http\Controllers\Web\ExceptionController;
+use App\Http\Controllers\Web\GlobalIntelligenceController;
 use App\Http\Controllers\Web\LocationController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\PublicTrackingController;
@@ -29,6 +30,21 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'role:admin,operator,customer'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Global Intelligence Primary Pages (Currency, Global News, Global Weather)
+    Route::get('/currency', [GlobalIntelligenceController::class, 'currencyPage'])->name('currency.index');
+    Route::get('/news', [GlobalIntelligenceController::class, 'newsPage'])->name('news.index');
+    Route::get('/weather', [GlobalIntelligenceController::class, 'weatherPage'])->name('weather.index');
+
+    // Global Intelligence Legacy Hub Redirect & Internal JSON Data Endpoints
+    Route::prefix('intelligence')->name('intelligence.')->group(function () {
+        Route::get('/', [GlobalIntelligenceController::class, 'index'])->name('index');
+        Route::get('/currency', [GlobalIntelligenceController::class, 'currencyRates'])->name('currency');
+        Route::get('/currency/convert', [GlobalIntelligenceController::class, 'convertCurrency'])->name('currency.convert');
+        Route::get('/news', [GlobalIntelligenceController::class, 'news'])->name('news');
+        Route::get('/weather/locations', [GlobalIntelligenceController::class, 'searchWeatherLocations'])->name('weather.locations');
+        Route::get('/weather', [GlobalIntelligenceController::class, 'weather'])->name('weather');
+    });
 
     // Notifications (all authenticated users, scoped to self)
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

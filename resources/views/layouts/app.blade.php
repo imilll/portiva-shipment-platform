@@ -76,6 +76,37 @@
                 @endif
             </a>
 
+            @if($authUser?->hasRole('admin', 'operator', 'customer'))
+                <div class="px-3 pt-5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Global Intelligence</div>
+
+                <a href="{{ route('currency.index') }}"
+                   @if(request()->routeIs('currency.*')) aria-current="page" @endif
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs('currency.*') ? 'bg-[#172F4A] text-white border-l-2 border-[#22B8B5]' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="h-4 w-4 shrink-0 text-[#22B8B5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Currency
+                </a>
+
+                <a href="{{ route('news.index') }}"
+                   @if(request()->routeIs('news.*')) aria-current="page" @endif
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs('news.*') ? 'bg-[#172F4A] text-white border-l-2 border-[#22B8B5]' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="h-4 w-4 shrink-0 text-[#22B8B5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                    </svg>
+                    Global News
+                </a>
+
+                <a href="{{ route('weather.index') }}"
+                   @if(request()->routeIs('weather.*')) aria-current="page" @endif
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs('weather.*') ? 'bg-[#172F4A] text-white border-l-2 border-[#22B8B5]' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="h-4 w-4 shrink-0 text-[#22B8B5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    </svg>
+                    Global Weather
+                </a>
+            @endif
+
             @if($authUser?->hasRole('admin', 'operator'))
                 <div class="px-3 pt-5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Network &amp; Reference</div>
 

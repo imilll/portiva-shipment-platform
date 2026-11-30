@@ -1,6 +1,7 @@
 import './bootstrap';
 import Chart from 'chart.js/auto';
 import L from 'leaflet';
+import { initGlobalIntelligence } from './intelligence';
 
 window.Chart = Chart;
 window.L = L;
@@ -302,4 +303,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    initGlobalIntelligence();
 });

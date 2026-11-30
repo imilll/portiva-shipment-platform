@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1929"/>
+      <stop offset="55%" stop-color="#10243A"/>
+      <stop offset="100%" stop-color="#173854"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#22B8B5" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#22B8B5" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <circle cx="400" cy="195" r="56" fill="#22B8B5" fill-opacity="0.12" stroke="#22B8B5" stroke-opacity="0.4" stroke-width="2"/>
+  <path d="M376 177h34a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4h-34a4 4 0 0 1-4-4v-32a4 4 0 0 1 4-4Z" stroke="#22B8B5" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M414 187h10a4 4 0 0 1 4 4v20a6 6 0 0 1-6 6h-8" stroke="#22B8B5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M382 189h22M382 198h22M382 207h14" stroke="#E2F5F4" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="400" y="294" text-anchor="middle" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="5">PORTIVA</text>
+  <text x="400" y="320" text-anchor="middle" fill="#94A3B8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing="2.5">GLOBAL NEWS INTELLIGENCE</text>
+</svg>

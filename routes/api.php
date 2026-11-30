@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ExceptionController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\TrackingController;
+use App\Http\Controllers\Web\GlobalIntelligenceController;
 use Illuminate\Support\Facades\Route;
 
 // Public API Auth Endpoints
@@ -18,6 +19,15 @@ Route::middleware(['auth:sanctum', 'role:admin,operator,customer'])->group(funct
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+
+    // Global Intelligence Center API Endpoints
+    Route::prefix('intelligence')->group(function () {
+        Route::get('/currency', [GlobalIntelligenceController::class, 'currencyRates']);
+        Route::get('/currency/convert', [GlobalIntelligenceController::class, 'convertCurrency']);
+        Route::get('/news', [GlobalIntelligenceController::class, 'news']);
+        Route::get('/weather/locations', [GlobalIntelligenceController::class, 'searchWeatherLocations']);
+        Route::get('/weather', [GlobalIntelligenceController::class, 'weather']);
+    });
 
     // Shipments (Customer scoped via policy & query)
     Route::get('/shipments', [ShipmentController::class, 'index']);
